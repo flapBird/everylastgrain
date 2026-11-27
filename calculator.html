@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every Last Grain Calculator — Session Return Planner</title>
+<meta name="description" content="Use the Every Last Grain session calculator to model load value, value per minute, and target-hour returns with your own inputs.">
+<meta name="theme-color" content="#FFFDF8">
+<link rel="canonical" href="https://everylastgrain.site/calculator.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Every Last Grain Calculator — Session Return Planner","description":"Use the Every Last Grain session calculator to model load value, value per minute, and target-hour returns with your own inputs.","url":"https://everylastgrain.site/calculator.html","isPartOf":{"@type":"WebSite","name":"Every Last Grain","url":"https://everylastgrain.site"},"inLanguage":"en"}</script>
+<script>
+(function () {
+  var productionHost = new URL('https://everylastgrain.site').hostname;
+  if (location.hostname !== productionHost && location.hostname !== 'www.' + productionHost) return;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MJGDT2MC';
+  document.head.appendChild(script);
+})();
+</script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="/" aria-label="Every Last Grain home"><svg class="brand-mark" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2C23 11 31 16 31 27a13 13 0 0 1-26 0C5 16 13 11 18 2Z" fill="currentColor"/><path d="M18 20c4 7 6 10 6 14a6 6 0 0 1-12 0c0-4 2-7 6-14Z" fill="#FFF4D9"/><path d="M7 42h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg><span>EVERY LAST GRAIN</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button><nav class="top-nav" id="main-nav" aria-label="Main navigation"><a href="/" class="nav-cta">Play</a><a href="/finds.html">All Finds</a><a href="/#how-to-play">How to Play</a><a href="/#faq">FAQ</a></nav></div></header>
+<nav class="breadcrumb container" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><span>Calculator</span></nav>
+<main id="main"><div class="container page-layout"><div class="page-main"><section class="page-intro"><div class="kicker">Planning lab</div><h1>Calculator</h1><p>A transparent planning calculator for comparing excavation sessions. It uses the values you enter, not invented game statistics.</p></section><article class="prose"><form class="tool-panel" data-calculator><div class="form-grid"><div class="field"><label for="base-value">Value per load</label><input class="input" id="base-value" type="number" min="0" step="1" value="10"></div><div class="field"><label for="recoveries">Loads per session</label><input class="input" id="recoveries" type="number" min="0" step="1" value="6"></div><div class="field"><label for="minutes">Minutes per session</label><input class="input" id="minutes" type="number" min="0" step="1" value="30"></div><div class="field"><label for="hourly-rate">Target sessions per hour</label><input class="input" id="hourly-rate" type="number" min="0" step="0.5" value="2"></div><div class="field"><label for="bonus">Optional planning bonus (%)</label><input class="input" id="bonus" type="number" min="0" step="1" value="0"></div></div><div class="result" aria-live="polite"><div><strong data-output>60</strong><span>Projected session value</span></div><div><strong data-output>2</strong><span>Value per minute</span></div><div><strong data-output>120</strong><span>Value per target hour</span></div></div></form><h2>Formula</h2><p>Projected session value = value per load × loads per session × (1 + optional bonus %). Value per minute divides that total by the minutes entered. Target-hour value multiplies value per minute by 60 and by your chosen sessions per hour.</p><div class="callout"><p><strong>Not an in-game economy model:</strong> official upgrade costs and returns are not published here. Use this tool for your own planning.</p></div></article></div><aside class="side-note"><h3>Field index</h3><ul><li><a href="/#how-to-play">How to play</a></li><li><a href="/finds.html">All 34 finds</a></li><li><a href="/upgrades.html">Upgrade planner</a></li><li><a href="/updates.html">Build & updates</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li></ul><p class="source-note">Independent fan guide. The current game build is the final authority.</p></aside></div></main>
+<footer class="footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2C23 11 31 16 31 27a13 13 0 0 1-26 0C5 16 13 11 18 2Z" fill="currentColor"/><path d="M18 20c4 7 6 10 6 14a6 6 0 0 1-12 0c0-4 2-7 6-14Z" fill="#FFF4D9"/><path d="M7 42h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg><span>EVERY LAST GRAIN</span></a><p>An independent field guide for players digging into Every Last Grain. Not affiliated with the developer.</p></div><div><h3>Field guide</h3><ul><li><a href="/#how-to-play">How to play</a></li><li><a href="/finds.html">All finds</a></li><li><a href="/troubleshooting.html">Troubleshooting</a></li><li><a href="/speedrun.html">Speedrun</a></li><li><a href="/achievements.html">Achievements</a></li></ul></div><div><h3>The game</h3><ul><li><a href="https://cdn.playbloo.net/games/every-last-grain/index.html" target="_blank" rel="noopener noreferrer">Play browser build</a></li><li><a href="/steam.html">Steam status</a></li><li><a href="/updates.html">Updates</a></li><li><a href="/similar-games.html">Similar games</a></li></ul></div><div><h3>This site</h3><ul><li><a href="/about.html">About</a></li><li><a href="/contact.html">Contact</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/dmca.html">DMCA</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></div></div><div class="footer-bottom"><p>Every Last Grain and its artwork belong to their respective owner.</p><p>Fan site · Built for curious excavators</p></div></div></footer>
+</body></html>
