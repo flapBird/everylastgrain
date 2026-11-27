@@ -73,7 +73,7 @@ for (const page of pages) {
   await writeFile(destination, html(page));
 }
 await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
-await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>${site.origin}${routePath(page)}</loc>${page.modified ? `<lastmod>${page.modified}</lastmod>` : ''}<priority>${page.path === 'index.html' ? '1.0' : '.8'}</priority></url>`).join('')}</urlset>\n`);
+await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>${site.origin}${routePath(page)}</loc>${page.modified ? `<lastmod>${page.modified}</lastmod>` : ''}</url>`).join('')}</urlset>\n`);
 console.log(`Built ${pages.length} pages in dist/`);
 for (const entry of await readdir(out, { withFileTypes: true })) {
   await cp(join(out, entry.name), join(new URL('../', import.meta.url).pathname, entry.name), { recursive: true });
