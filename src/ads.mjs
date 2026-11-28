@@ -1,6 +1,12 @@
-// Adsterra ad unit registry. Create each unit in the Adsterra dashboard, then paste its
-// script URL and container id below. A unit with an empty src is never rendered, so slots
-// can be prepared before their codes exist.
+// Adsterra ad unit registry. Paste the values from the Adsterra dashboard here.
+//
+// Two integration styles live side by side:
+// - Native banner: container-div based; the network script fills #container-…, so it is
+//   loaded with a guarded dynamic script injection.
+// - Iframe banners (atOptions): the official loader uses document.write to place its iframe,
+//   so each band embeds a guarded inline script that document.writes the official snippet
+//   while the page is still parsing. Dynamically injecting the loader after page load would
+//   call document.write on a closed document and wipe the page.
 const units = {
   // Native banner (4 cards) — homepage after the hero, other pages above the footer.
   native: {
@@ -8,53 +14,56 @@ const units = {
     id: 'container-92fa78396175bea52465d0755ad256cc'
   },
   // 300x250 in-content rectangle — homepage between "The job" and "First shift notes".
-  rectangle: { src: '', id: '' },
+  rectangle: { key: '766cd0488a333199428fe28703e271b6', width: 300, height: 250 },
   // 728x90 desktop leaderboard — homepage before the FAQ (shown ≥768px viewports).
-  leaderboard: { src: '', id: '' },
+  leaderboard: { key: 'c646654c7d2c775d2ecfe1c2d21a413e', width: 728, height: 90 },
   // 320x50 mobile banner — same slot as the leaderboard (shown <768px viewports).
-  mobile: { src: '', id: '' }
+  mobile: { key: 'c1ce35c84c36740cf6bfba64507ac122', width: 320, height: 50 }
 };
 
-const loader = (unit, origin) => `<script>
-(function () {
-  var productionHost = new URL('${origin}').hostname;
-  if (location.hostname !== productionHost && location.hostname !== 'www.' + productionHost) return;
-  var script = document.createElement('script');
-  script.async = true;
-  script.fetchPriority = 'high';
-  script.setAttribute('data-cfasync', 'false');
-  script.src = '${unit.src}';
-  document.body.appendChild(script);
-})();
-</script>`;
+const guard = origin => `var productionHost = new URL('${origin}').hostname;
+  if (location.hostname !== productionHost && location.hostname !== 'www.' + productionHost) return;`;
 
-// The desktop/mobile pair shares one slot: load only the script for the layout that is
-// actually visible instead of loading both and hiding one.
-const leaderboardLoader = origin => `<script>
+// The <\/script> escapes keep the wrapper <script> tag from closing early.
+const writeBanner = unit => `document.write('<script>atOptions = {"key":"${unit.key}","format":"iframe","height":${unit.height},"width":${unit.width},"params":{}};<\\/script><script data-cfasync="false" src="https://bauval.org/22/${unit.key}"><\\/script>');`;
+
+const nativeBand = origin => `<aside class="ad-band ad-native" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><div class="ad-slot" id="${units.native.id}"></div></div></div><script>
 (function () {
-  var productionHost = new URL('${origin}').hostname;
-  if (location.hostname !== productionHost && location.hostname !== 'www.' + productionHost) return;
-  var units = ${JSON.stringify({ desktop: { src: units.leaderboard.src, id: units.leaderboard.id }, mobile: { src: units.mobile.src, id: units.mobile.id } })};
-  var pick = window.matchMedia('(min-width: 768px)').matches ? units.desktop : units.mobile;
-  if (!pick.src) return;
+  ${guard(origin)}
   var script = document.createElement('script');
   script.async = true;
   script.fetchPriority = 'high';
   script.setAttribute('data-cfasync', 'false');
-  script.src = pick.src;
+  script.src = '${units.native.src}';
   document.body.appendChild(script);
 })();
-</script>`;
+</script></aside>`;
+
+const bannerBand = (variant, unit, origin) => `<aside class="ad-band ad-${variant}" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><script>
+(function () {
+  ${guard(origin)}
+  ${writeBanner(unit)}
+})();
+</script></div></div></aside>`;
+
+// The desktop/mobile pair shares one slot: write only the banner for the layout that is
+// actually visible instead of loading both and hiding one.
+const leaderboardBand = origin => `<aside class="ad-band ad-leaderboard" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><script>
+(function () {
+  ${guard(origin)}
+  var pick = window.matchMedia('(min-width: 768px)').matches ? ${JSON.stringify(units.leaderboard)} : ${JSON.stringify(units.mobile)};
+  document.write('<script>atOptions = {"key":"'+pick.key+'","format":"iframe","height":'+pick.height+',"width":'+pick.width+',"params":{}};<\\/script><script data-cfasync="false" src="https://bauval.org/22/'+pick.key+'"><\\/script>');
+})();
+</script></div></div></aside>`;
 
 // variant: 'native' | 'rectangle' | 'leaderboard'. Returns '' when the unit is unconfigured.
 export function adBand(variant, origin) {
   if (variant === 'leaderboard') {
-    if (!units.leaderboard.src && !units.mobile.src) return '';
-    const desktopSlot = units.leaderboard.src ? `<div class="ad-slot ad-slot-desktop" id="${units.leaderboard.id}"></div>` : '';
-    const mobileSlot = units.mobile.src ? `<div class="ad-slot ad-slot-mobile" id="${units.mobile.id}"></div>` : '';
-    return `<aside class="ad-band ad-leaderboard" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder">${desktopSlot}${mobileSlot}</div></div>${leaderboardLoader(origin)}</aside>`;
+    if (!units.leaderboard.key && !units.mobile.key) return '';
+    return leaderboardBand(origin);
   }
+  if (variant === 'native') return nativeBand(origin);
   const unit = units[variant];
-  if (!unit?.src) return '';
-  return `<aside class="ad-band ad-${variant}" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><div class="ad-slot" id="${unit.id}"></div></div></div>${loader(unit, origin)}</aside>`;
+  if (!unit?.key) return '';
+  return bannerBand(variant, unit, origin);
 }

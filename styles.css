@@ -90,12 +90,12 @@ p{margin:0 0 20px}ul,ol{padding-left:24px;margin:0 0 22px}li{margin:8px 0}
 .game-noscript{margin:0;padding:28px 20px;color:#e2e8f0;font-size:14px;font-weight:600}
 .ad-band{padding:26px 0 44px;background:var(--bg)}
 .ad-note{margin:0 0 12px;text-align:center;font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.ad-holder{display:flex;justify-content:center}
+.ad-holder{display:flex;align-items:center;justify-content:center}
 .ad-slot{display:flex;align-items:center;justify-content:center;min-height:96px}
 .ad-slot:empty{min-height:0}
-.ad-slot-desktop,.ad-slot-mobile{display:flex}
-@media(min-width:768px){.ad-slot-mobile{display:none}}
-@media(max-width:767px){.ad-slot-desktop{display:none}}
+.ad-rectangle .ad-holder{min-height:250px}
+.ad-leaderboard .ad-holder{min-height:90px}
+@media(max-width:767px){.ad-leaderboard .ad-holder{min-height:50px}}
 .elg-player .game-stage{border:0;border-radius:0;box-shadow:none}
 .elg-player-foot{color:var(--muted);background:#F8FAFC}
 .elg-player-foot kbd,.elg-keyline kbd{display:inline-grid;place-items:center;min-width:25px;height:24px;padding:0 7px;border:1.5px solid var(--text);border-radius:6px;background:#fff;color:var(--text);box-shadow:0 2px 0 var(--text);font:800 11px ui-monospace,monospace}
