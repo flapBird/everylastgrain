@@ -1,6 +1,8 @@
 export const game = {
   name: 'Every Last Grain',
   version: '1.0',
+  // Build-time only: src/build.mjs encodes this URL into dist/app.js, which recreates the
+  // iframe at runtime. Never print playUrl into generated HTML.
   playUrl: 'https://cdn.playbloo.net/games/every-last-grain/index.html',
   sourceLabel: 'Authorized browser build',
   finds: [

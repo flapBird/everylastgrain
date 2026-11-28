@@ -1,4 +1,39 @@
 (() => {
+  // Game player: the embed URL is injected at build time (see src/build.mjs) and never
+  // appears in the page HTML. Decoding is obfuscation, not secrecy.
+  const decodeEmbed = encoded => atob(encoded).split('').reverse().join('');
+  const player = document.querySelector('.elg-player');
+  const stage = document.querySelector('[data-game-stage]');
+  if (stage) {
+    const frame = document.createElement('iframe');
+    frame.title = 'Play Every Last Grain';
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('loading', 'eager');
+    frame.src = decodeEmbed('__GAME_EMBED__');
+    stage.appendChild(frame);
+  }
+
+  const fullscreenButton = document.querySelector('[data-fullscreen]');
+  if (player && fullscreenButton) {
+    const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const sync = () => {
+      const active = fsElement() === player;
+      fullscreenButton.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+      fullscreenButton.setAttribute('aria-pressed', String(active));
+    };
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(event =>
+      document.addEventListener(event, sync)
+    );
+    fullscreenButton.addEventListener('click', () => {
+      if (fsElement() === player) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      } else {
+        (player.requestFullscreen || player.webkitRequestFullscreen)?.call(player);
+      }
+    });
+    sync();
+  }
+
   const nav = document.querySelector('.top-nav');
   const toggle = document.querySelector('.nav-toggle');
   if (toggle && nav) {

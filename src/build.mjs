@@ -1,6 +1,7 @@
-import { mkdir, cp, rm, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, cp, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pages, site } from './content.mjs';
+import { game } from './game-data.mjs';
 
 const out = new URL('../dist/', import.meta.url).pathname;
 await rm(out, { recursive: true, force: true });
@@ -13,7 +14,7 @@ const navItems = [
 ];
 const footerGroups = [
   ['Field guide', [['How to play', '/#how-to-play'], ['All finds', '/finds.html'], ['Troubleshooting', '/troubleshooting.html'], ['Speedrun', '/speedrun.html'], ['Achievements', '/achievements.html']]],
-  ['The game', [['Play browser build', site.playUrl], ['Steam status', '/steam.html'], ['Updates', '/updates.html'], ['Similar games', '/similar-games.html']]],
+  ['The game', [['Play in browser', '/#play'], ['Steam status', '/steam.html'], ['Updates', '/updates.html'], ['Similar games', '/similar-games.html']]],
   ['This site', [['About', '/about.html'], ['Contact', '/contact.html'], ['Privacy', '/privacy.html'], ['DMCA', '/dmca.html'], ['Sitemap', '/sitemap.xml']]]
 ];
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -72,6 +73,12 @@ for (const page of pages) {
   await mkdir(join(destination, '..'), { recursive: true });
   await writeFile(destination, html(page));
 }
+// Keep the game host address out of the generated HTML: inject an encoded copy into app.js,
+// which decodes it at runtime to create the iframe. Encoding is obfuscation, not secrecy.
+const appSource = await readFile(join(out, 'app.js'), 'utf8');
+if (!appSource.includes('__GAME_EMBED__')) throw new Error('app.js is missing the __GAME_EMBED__ placeholder');
+const encodedEmbed = Buffer.from(game.playUrl.split('').reverse().join('')).toString('base64');
+await writeFile(join(out, 'app.js'), appSource.replace('__GAME_EMBED__', encodedEmbed));
 await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
 await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>${site.origin}${routePath(page)}</loc>${page.modified ? `<lastmod>${page.modified}</lastmod>` : ''}</url>`).join('')}</urlset>\n`);
 console.log(`Built ${pages.length} pages in dist/`);
