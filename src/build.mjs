@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pages, site } from './content.mjs';
 import { game } from './game-data.mjs';
+import { adBand } from './ads.mjs';
 
 const out = new URL('../dist/', import.meta.url).pathname;
 await rm(out, { recursive: true, force: true });
@@ -25,21 +26,9 @@ const assetVersion = createHash('sha256')
   .slice(0, 10);
 
 const logo = `<svg class="brand-mark" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2C23 11 31 16 31 27a13 13 0 0 1-26 0C5 16 13 11 18 2Z" fill="currentColor"/><path d="M18 20c4 7 6 10 6 14a6 6 0 0 1-12 0c0-4 2-7 6-14Z" fill="#FFF4D9"/><path d="M7 42h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg>`;
-// Labelled native-banner slot between content and footer on every page. The loader reuses the
-// GTM production-host guard: nothing loads and no request is sent on local/preview origins.
-const adContainerId = 'container-92fa78396175bea52465d0755ad256cc';
-const adBand = `<aside class="ad-band" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-slot" id="${adContainerId}"></div></div><script>
-(function () {
-  var productionHost = new URL('${site.origin}').hostname;
-  if (location.hostname !== productionHost && location.hostname !== 'www.' + productionHost) return;
-  var script = document.createElement('script');
-  script.async = true;
-  script.fetchPriority = 'high';
-  script.setAttribute('data-cfasync', 'false');
-  script.src = 'https://bauval.org/21/92fa78396175bea52465d0755ad256cc';
-  document.body.appendChild(script);
-})();
-</script></aside>`;
+// Subpages keep one native slot above the footer; the homepage embeds its slots inside the
+// content flow instead (see src/ads.mjs and homeContent in src/content.mjs). Loaders reuse
+// the GTM production-host guard: nothing loads and no request is sent on local/preview origins.
 const navItems = [
   ['Play', '/'], ['All Finds', '/finds.html'], ['How to Play', '/#how-to-play'], ['FAQ', '/#faq']
 ];
@@ -95,7 +84,7 @@ function html(page) {
 <header class="site-header"><div class="container header-inner"><a class="brand" href="/" aria-label="Every Last Grain home">${logo}<span>EVERY LAST GRAIN</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button><nav class="top-nav" id="main-nav" aria-label="Main navigation">${navItems.map(([label, href]) => `<a href="${href}"${label === 'Play' ? ' class="nav-cta"' : ''}${routePath(page) === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></div></header>
 ${crumbs}
 <main id="main">${page.content}</main>
-${adBand}
+${page.path === 'index.html' ? '' : adBand('native', site.origin)}
 <footer class="footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="/">${logo}<span>EVERY LAST GRAIN</span></a><p>An independent field guide for players digging into Every Last Grain. Not affiliated with the developer.</p></div>${footer}</div><div class="footer-bottom"><p>Every Last Grain and its artwork belong to their respective owner.</p><p>Fan site · Built for curious excavators</p></div></div></footer>
 </body></html>`;
 }
