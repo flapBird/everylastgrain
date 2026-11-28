@@ -16,9 +16,10 @@
   const fullscreenButton = document.querySelector('[data-fullscreen]');
   if (player && fullscreenButton) {
     const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const label = fullscreenButton.querySelector('[data-fullscreen-label]');
     const sync = () => {
       const active = fsElement() === player;
-      fullscreenButton.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+      (label || fullscreenButton).textContent = active ? 'Exit fullscreen' : 'Fullscreen';
       fullscreenButton.setAttribute('aria-pressed', String(active));
     };
     ['fullscreenchange', 'webkitfullscreenchange'].forEach(event =>
