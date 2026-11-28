@@ -48,19 +48,37 @@ const bannerBand = (variant, unit, origin) => `<aside class="ad-band ad-${varian
 
 // The desktop/mobile pair shares one slot: write only the banner for the layout that is
 // actually visible instead of loading both and hiding one.
-const leaderboardBand = origin => `<aside class="ad-band ad-leaderboard" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><script>
+const leaderboardWrite = () => `var pick = window.matchMedia('(min-width: 768px)').matches ? ${JSON.stringify(units.leaderboard)} : ${JSON.stringify(units.mobile)};
+  document.write('<script>atOptions = {"key":"'+pick.key+'","format":"iframe","height":'+pick.height+',"width":'+pick.width+',"params":{}};<\\/script><script data-cfasync="false" src="https://bauval.org/22/'+pick.key+'"><\\/script>');`;
+
+// Rectangle + desktop/mobile leaderboard in one wrapping row, so the square does not sit
+// alone in a full-width band. Narrow viewports stack the two banners vertically.
+const duoBand = origin => `<aside class="ad-band ad-duo" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><script>
 (function () {
   ${guard(origin)}
-  var pick = window.matchMedia('(min-width: 768px)').matches ? ${JSON.stringify(units.leaderboard)} : ${JSON.stringify(units.mobile)};
-  document.write('<script>atOptions = {"key":"'+pick.key+'","format":"iframe","height":'+pick.height+',"width":'+pick.width+',"params":{}};<\\/script><script data-cfasync="false" src="https://bauval.org/22/'+pick.key+'"><\\/script>');
+  ${writeBanner(units.rectangle)}
+})();
+</script><script>
+(function () {
+  ${guard(origin)}
+  ${leaderboardWrite()}
 })();
 </script></div></div></aside>`;
 
-// variant: 'native' | 'rectangle' | 'leaderboard'. Returns '' when the unit is unconfigured.
+// variant: 'native' | 'rectangle' | 'leaderboard' | 'duo'. Returns '' when the unit is unconfigured.
 export function adBand(variant, origin) {
   if (variant === 'leaderboard') {
     if (!units.leaderboard.key && !units.mobile.key) return '';
-    return leaderboardBand(origin);
+    return `<aside class="ad-band ad-leaderboard" aria-label="Advertisement"><div class="container"><p class="ad-note">Advertisement</p><div class="ad-holder"><script>
+(function () {
+  ${guard(origin)}
+  ${leaderboardWrite()}
+})();
+</script></div></div></aside>`;
+  }
+  if (variant === 'duo') {
+    if (!units.rectangle.key && !units.leaderboard.key && !units.mobile.key) return '';
+    return duoBand(origin);
   }
   if (variant === 'native') return nativeBand(origin);
   const unit = units[variant];

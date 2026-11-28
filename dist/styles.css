@@ -93,9 +93,7 @@ p{margin:0 0 20px}ul,ol{padding-left:24px;margin:0 0 22px}li{margin:8px 0}
 .ad-holder{display:flex;align-items:center;justify-content:center}
 .ad-slot{display:flex;align-items:center;justify-content:center;min-height:96px}
 .ad-slot:empty{min-height:0}
-.ad-rectangle .ad-holder{min-height:250px}
-.ad-leaderboard .ad-holder{min-height:90px}
-@media(max-width:767px){.ad-leaderboard .ad-holder{min-height:50px}}
+.ad-duo .ad-holder{flex-wrap:wrap;gap:24px;min-height:250px}
 .elg-player .game-stage{border:0;border-radius:0;box-shadow:none}
 .elg-player-foot{color:var(--muted);background:#F8FAFC}
 .elg-player-foot kbd,.elg-keyline kbd{display:inline-grid;place-items:center;min-width:25px;height:24px;padding:0 7px;border:1.5px solid var(--text);border-radius:6px;background:#fff;color:var(--text);box-shadow:0 2px 0 var(--text);font:800 11px ui-monospace,monospace}

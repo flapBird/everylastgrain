@@ -61,7 +61,7 @@ Google Tag Manager (`GTM-MJGDT2MC`) is initialized directly in the shared page t
 
 The GTM script loads only on `everylastgrain.site` and `www.everylastgrain.site`. Localhost, local network addresses, `file://`, and preview domains do not initialize `dataLayer` or load GTM.
 
-Ad units (Adsterra) are configured in `src/ads.mjs`. The homepage embeds slots inside its content flow (native after the hero, a 300x250 rectangle mid-page, and a 728x90/320x50 desktop/mobile pair before the FAQ); other pages show one native slot above the footer. All loaders use the same production-host guard as GTM: slots stay empty placeholders and no external request is made outside the production hosts. Native banners are loaded via dynamic script injection; iframe banners are guarded inline scripts that `document.write` the official snippet during page parsing (required by the network's loader).
+Ad units (Adsterra) are configured in `src/ads.mjs`. The homepage embeds slots inside its content flow (native after the hero, and a wrapping duo row before the FAQ holding the 300x250 rectangle beside a 728x90/320x50 desktop/mobile banner); other pages show one native slot above the footer. All loaders use the same production-host guard as GTM: slots stay empty placeholders and no external request is made outside the production hosts. Native banners are loaded via dynamic script injection; iframe banners are guarded inline scripts that `document.write` the official snippet during page parsing (required by the network's loader).
 
 Configure the GA4 tag and Measurement ID inside the GTM container; no environment variables or secrets are stored in this repository.
 
