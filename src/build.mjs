@@ -1,4 +1,5 @@
 import { mkdir, cp, rm, writeFile, readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pages, site } from './content.mjs';
 import { game } from './game-data.mjs';
@@ -7,6 +8,21 @@ const out = new URL('../dist/', import.meta.url).pathname;
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(new URL('../public/', import.meta.url).pathname, out, { recursive: true });
+
+// Keep the game host address out of the generated HTML: inject an encoded copy into app.js,
+// which decodes it at runtime to create the iframe. Encoding is obfuscation, not secrecy.
+const appSource = await readFile(join(out, 'app.js'), 'utf8');
+if (!appSource.includes('__GAME_EMBED__')) throw new Error('app.js is missing the __GAME_EMBED__ placeholder');
+await writeFile(join(out, 'app.js'), appSource.replace('__GAME_EMBED__', Buffer.from(game.playUrl.split('').reverse().join('')).toString('base64')));
+
+// Content-hash the runtime assets so every HTML build references exact matching copies.
+// Without this, a deploy that updates HTML while a CDN/browser still serves stale JS/CSS
+// mixes versions and breaks the page (e.g. an empty game player).
+const assetVersion = createHash('sha256')
+  .update(await readFile(join(out, 'app.js')))
+  .update(await readFile(join(out, 'styles.css')))
+  .digest('hex')
+  .slice(0, 10);
 
 const logo = `<svg class="brand-mark" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2C23 11 31 16 31 27a13 13 0 0 1-26 0C5 16 13 11 18 2Z" fill="currentColor"/><path d="M18 20c4 7 6 10 6 14a6 6 0 0 1-12 0c0-4 2-7 6-14Z" fill="#FFF4D9"/><path d="M7 42h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg>`;
 // Labelled native-banner slot between content and footer on every page. The loader reuses the
@@ -57,7 +73,7 @@ function html(page) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=${assetVersion}">
 <script type="application/ld+json">${JSON.stringify(schema(page)).replace(/</g, '\\u003c')}</script>
 <script>
 (function () {
@@ -72,7 +88,7 @@ function html(page) {
   document.head.appendChild(script);
 })();
 </script>
-<script src="/app.js" defer></script>
+<script src="/app.js?v=${assetVersion}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -89,12 +105,6 @@ for (const page of pages) {
   await mkdir(join(destination, '..'), { recursive: true });
   await writeFile(destination, html(page));
 }
-// Keep the game host address out of the generated HTML: inject an encoded copy into app.js,
-// which decodes it at runtime to create the iframe. Encoding is obfuscation, not secrecy.
-const appSource = await readFile(join(out, 'app.js'), 'utf8');
-if (!appSource.includes('__GAME_EMBED__')) throw new Error('app.js is missing the __GAME_EMBED__ placeholder');
-const encodedEmbed = Buffer.from(game.playUrl.split('').reverse().join('')).toString('base64');
-await writeFile(join(out, 'app.js'), appSource.replace('__GAME_EMBED__', encodedEmbed));
 await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
 await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>${site.origin}${routePath(page)}</loc>${page.modified ? `<lastmod>${page.modified}</lastmod>` : ''}</url>`).join('')}</urlset>\n`);
 console.log(`Built ${pages.length} pages in dist/`);

@@ -68,3 +68,5 @@ Configure the GA4 tag and Measurement ID inside the GTM container; no environmen
 ## Deployment
 
 Upload the contents of `dist/` to a static host. The site needs no API, server runtime, or database. Ensure the host serves `sitemap.xml` as XML and preserves the `updates/` directory.
+
+Always deploy the complete `dist/` folder. HTML references `/app.js` and `/styles.css` with a content-hash query (`?v=…`) generated at build time, so updated HTML always points at the matching asset versions and a CDN or browser cannot mix new HTML with stale JS/CSS.
