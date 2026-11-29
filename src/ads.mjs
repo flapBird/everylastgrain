@@ -7,9 +7,6 @@
 //   so each band embeds a guarded inline script that document.writes the official snippet
 //   while the page is still parsing. Dynamically injecting the loader after page load would
 //   call document.write on a closed document and wipe the page.
-// - Site-wide script formats (Popunder, Social Bar): no visible slot, one external script
-//   per page. Paste either the src="…" URL of a plain <script> snippet (src) or the inner
-//   JS of an atOptions-style snippet (inline); unconfigured units emit nothing.
 const units = {
   // Native banner (4 cards) — homepage after the hero, other pages above the footer.
   native: {
@@ -22,15 +19,6 @@ const units = {
   leaderboard: { key: 'c646654c7d2c775d2ecfe1c2d21a413e', width: 728, height: 90 },
   // 320x50 mobile banner — same slot as the leaderboard (shown <768px viewports).
   mobile: { key: 'c1ce35c84c36740cf6bfba64507ac122', width: 320, height: 50 }
-};
-
-// Site-wide script formats, loaded on every page once configured. These are the high-yield
-// units (banner/native inventory tops out around $1–2 CPM on tier-1 geos; these pay more).
-const siteWide = {
-  // Popunder — under-tab on user interaction; paste e.g. { src: 'https://bauval.org/…/…js' }.
-  popunder: {},
-  // Social Bar — floating widget, Adsterra's top-yield format; snippet usually ends in invoke.js.
-  socialBar: {}
 };
 
 const guard = origin => `var productionHost = new URL('${origin}').hostname;
@@ -76,30 +64,6 @@ const duoBand = origin => `<aside class="ad-band ad-duo" aria-label="Advertiseme
   ${leaderboardWrite()}
 })();
 </script></div></div></aside>`;
-
-// Site-wide units: src → guarded dynamic injection (same style as the native banner);
-// inline → guarded IIFE so an atOptions/document.write snippet runs while the page parses.
-export function siteWideScripts(origin) {
-  return Object.entries(siteWide).map(([, unit]) => {
-    if (unit.src) return `<script>
-(function () {
-  ${guard(origin)}
-  var script = document.createElement('script');
-  script.async = true;
-  script.setAttribute('data-cfasync', 'false');
-  script.src = '${unit.src}';
-  document.body.appendChild(script);
-})();
-</script>`;
-    if (unit.inline) return `<script>
-(function () {
-  ${guard(origin)}
-  ${unit.inline}
-})();
-</script>`;
-    return '';
-  }).filter(Boolean).join('\n');
-}
 
 // variant: 'native' | 'rectangle' | 'leaderboard' | 'duo'. Returns '' when the unit is unconfigured.
 export function adBand(variant, origin) {
