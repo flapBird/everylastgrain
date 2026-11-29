@@ -1,17 +1,5 @@
 (() => {
-  // Game player: the embed URL is injected at build time (see src/build.mjs) and never
-  // appears in the page HTML. Decoding is obfuscation, not secrecy.
-  const decodeEmbed = encoded => atob(encoded).split('').reverse().join('');
   const player = document.querySelector('.elg-player');
-  const stage = document.querySelector('[data-game-stage]');
-  if (stage) {
-    const frame = document.createElement('iframe');
-    frame.title = 'Play Every Last Grain';
-    frame.setAttribute('allowfullscreen', '');
-    frame.setAttribute('loading', 'eager');
-    frame.src = decodeEmbed('bG10aC54ZWRuaS9uaWFyZy10c2FsLXlyZXZlL3NlbWFnL3Rlbi5vb2xieWFscC5uZGMvLzpzcHR0aA==');
-    stage.appendChild(frame);
-  }
 
   const fullscreenButton = document.querySelector('[data-fullscreen]');
   if (player && fullscreenButton) {

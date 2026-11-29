@@ -10,17 +10,18 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(new URL('../public/', import.meta.url).pathname, out, { recursive: true });
 
-// Keep the game host address out of the generated HTML: inject an encoded copy into app.js,
+// Keep the game host address out of the generated HTML: inject an encoded copy into player.js,
 // which decodes it at runtime to create the iframe. Encoding is obfuscation, not secrecy.
-const appSource = await readFile(join(out, 'app.js'), 'utf8');
-if (!appSource.includes('__GAME_EMBED__')) throw new Error('app.js is missing the __GAME_EMBED__ placeholder');
-await writeFile(join(out, 'app.js'), appSource.replace('__GAME_EMBED__', Buffer.from(game.playUrl.split('').reverse().join('')).toString('base64')));
+const playerSource = await readFile(join(out, 'player.js'), 'utf8');
+if (!playerSource.includes('__GAME_EMBED__')) throw new Error('player.js is missing the __GAME_EMBED__ placeholder');
+await writeFile(join(out, 'player.js'), playerSource.replace('__GAME_EMBED__', Buffer.from(game.playUrl.split('').reverse().join('')).toString('base64')));
 
 // Content-hash the runtime assets so every HTML build references exact matching copies.
 // Without this, a deploy that updates HTML while a CDN/browser still serves stale JS/CSS
 // mixes versions and breaks the page (e.g. an empty game player).
 const assetVersion = createHash('sha256')
   .update(await readFile(join(out, 'app.js')))
+  .update(await readFile(join(out, 'player.js')))
   .update(await readFile(join(out, 'styles.css')))
   .digest('hex')
   .slice(0, 10);
@@ -60,6 +61,7 @@ function html(page) {
 <meta name="theme-color" content="#FFFDF8">
 <link rel="canonical" href="${site.origin}${routePath(page)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+${page.path === 'index.html' ? `<link rel="preconnect" href="${new URL(game.playUrl).origin}">` : ''}
 <link rel="preload" href="/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${assetVersion}">
@@ -83,7 +85,7 @@ function html(page) {
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="/" aria-label="Every Last Grain home">${logo}<span>EVERY LAST GRAIN</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button><nav class="top-nav" id="main-nav" aria-label="Main navigation">${navItems.map(([label, href]) => `<a href="${href}"${label === 'Play' ? ' class="nav-cta"' : ''}${routePath(page) === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></div></header>
 ${crumbs}
-<main id="main">${page.content}</main>
+<main id="main">${page.content.replace('<!-- GAME_PLAYER_SCRIPT -->', `<script src="/player.js?v=${assetVersion}"></script>`)}</main>
 ${page.path === 'index.html' ? '' : adBand('native', site.origin)}
 <footer class="footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="/">${logo}<span>EVERY LAST GRAIN</span></a><p>An independent field guide for players digging into Every Last Grain. Not affiliated with the developer.</p></div>${footer}</div><div class="footer-bottom"><p>Every Last Grain and its artwork belong to their respective owner.</p><p>Fan site · Built for curious excavators</p></div></div></footer>
 </body></html>`;
