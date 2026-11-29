@@ -42,6 +42,7 @@ Open [http://localhost:8000/](http://localhost:8000/). Use an HTTP server rather
 src/build.mjs       Shared HTML template, analytics gate, and static build
 src/content.mjs     Site metadata, navigation, page definitions, and legal copy
 src/game-data.mjs  Verified game data used by the guides and tools
+src/games.mjs       Curated PlayBloo picks for the homepage (tray + closing section)
 public/            Styles, scripts, fonts, logos, and images copied into dist/
 dist/              Generated static deployment output
 ```
@@ -64,6 +65,23 @@ The GTM script loads only on `everylastgrain.site` and `www.everylastgrain.site`
 Ad units (Adsterra) are configured in `src/ads.mjs`. The homepage embeds slots inside its content flow (native after the hero, and a wrapping duo row before the FAQ holding the 300x250 rectangle beside a 728x90/320x50 desktop/mobile banner); other pages show one native slot above the footer. All loaders use the same production-host guard as GTM: slots stay empty placeholders and no external request is made outside the production hosts. Native banners are loaded via dynamic script injection; iframe banners are guarded inline scripts that `document.write` the official snippet during page parsing (required by the network's loader).
 
 Configure the GA4 tag and Measurement ID inside the GTM container; no environment variables or secrets are stored in this repository.
+
+## Game picks (PlayBloo)
+
+The homepage shows curated games from PlayBloo in two places: a four-card tray under the
+player and a closing "Keep digging" section after the FAQ. Entries live in `src/games.mjs`;
+order is priority, and the first four fill the tray. Only games marked **Play here** on
+PlayBloo are included, so visitors can start playing without an extra outbound hop.
+
+- Each entry requires a self-hosted static cover at `public/images/games/<slug>.webp`
+  (4:3, normally 480×360, re-encoded from the official artwork rather than hot-linked,
+  because the network's cover URLs are unstable dated paths and some are animated).
+- Outbound links carry UTM parameters (`utm_source=everylastgrain.site`,
+  `utm_medium=referral`, `utm_campaign=home-games`,
+  `utm_content=tray|tray-all|section|section-all`) so PlayBloo's analytics can attribute
+  referral clicks to the homepage placement that produced them.
+- Cards open in a new tab, render with no external requests, and reserve their image
+  space via CSS `aspect-ratio`, so lazy loading cannot shift layout.
 
 ## Deployment
 
