@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pages, site } from './content.mjs';
 import { game } from './game-data.mjs';
-import { adBand } from './ads.mjs';
+import { adBand, siteWideScripts } from './ads.mjs';
 
 const out = new URL('../dist/', import.meta.url).pathname;
 await rm(out, { recursive: true, force: true });
@@ -27,8 +27,9 @@ const assetVersion = createHash('sha256')
 
 const logo = `<svg class="brand-mark" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 2C23 11 31 16 31 27a13 13 0 0 1-26 0C5 16 13 11 18 2Z" fill="currentColor"/><path d="M18 20c4 7 6 10 6 14a6 6 0 0 1-12 0c0-4 2-7 6-14Z" fill="#FFF4D9"/><path d="M7 42h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg>`;
 // Subpages keep one native slot above the footer; the homepage embeds its slots inside the
-// content flow instead (see src/ads.mjs and homeContent in src/content.mjs). Loaders reuse
-// the GTM production-host guard: nothing loads and no request is sent on local/preview origins.
+// content flow instead (see src/ads.mjs and homeContent in src/content.mjs). Site-wide script
+// formats (Popunder, Social Bar) load on every page once configured in src/ads.mjs. Loaders
+// reuse the GTM production-host guard: nothing loads and no request is sent on local/preview origins.
 const navItems = [
   ['Play', '/'], ['All Finds', '/finds.html'], ['How to Play', '/#how-to-play'], ['FAQ', '/#faq']
 ];
@@ -86,6 +87,7 @@ ${crumbs}
 <main id="main">${page.content}</main>
 ${page.path === 'index.html' ? '' : adBand('native', site.origin)}
 <footer class="footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="/">${logo}<span>EVERY LAST GRAIN</span></a><p>An independent field guide for players digging into Every Last Grain. Not affiliated with the developer.</p></div>${footer}</div><div class="footer-bottom"><p>Every Last Grain and its artwork belong to their respective owner.</p><p>Fan site · Built for curious excavators</p></div></div></footer>
+${siteWideScripts(site.origin)}
 </body></html>`;
 }
 
